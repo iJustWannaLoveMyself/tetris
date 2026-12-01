@@ -4,7 +4,7 @@ import type { TetrominoName } from "../game/utilities";
 export function NextQueue({ queue }: { queue: readonly TetrominoName[] }) {
   return (
     <div className="next-queue">
-      {queue.map((name, index) => {
+      {queue.map((name) => {
         const matrix = TETROMINOES[name];
         return (
           <div className="next-item" key={name}>

@@ -1,31 +1,37 @@
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer } from "react";
+import { KEY_TO_ACTION } from "../game/actions";
 import { countFilledCells, getGameOverDuration } from "../game/getCellClasses";
+import { gameReducer } from "../game/reducer";
 import { clearSavedGame, loadGame, saveGame } from "../game/storage";
-import { KEY_TO_ACTION, applyAction } from "../game/actions";
-import { Tetris } from "../game/tetris";
+import type { Tetris } from "../game/tetris";
 import { useGameOverElapsed } from "./useGameOverElapsed";
 
 const DROP_INTERVAL_MS = 700;
 
-export function useTetris() {
-  const [game, setGame] = useState(loadGame);
-  const [, rerender] = useReducer((n: number) => n + 1, 0);
+export interface UseTetrisResult {
+  game: Tetris;
+  gameOverElapsed: number | null;
+}
 
-  const duration = game.isGameOver
-    ? getGameOverDuration(countFilledCells(game))
-    : 0;
-  const gameOverElapsed = useGameOverElapsed(game.isGameOver, duration);
+export function useTetris(): UseTetrisResult {
+  const [game, dispatch] = useReducer(gameReducer, undefined, loadGame);
+  const isGameOver = game.isGameOver;
+
+  const duration = useMemo(
+      () => (isGameOver ? getGameOverDuration(countFilledCells(game)) : 0),
+      [game, isGameOver],
+  );
+  const gameOverElapsed = useGameOverElapsed(isGameOver, duration);
   const isGameOverFinished =
-    gameOverElapsed !== null && gameOverElapsed >= duration;
-
-  const commit = useCallback((current: Tetris) => {
-    saveGame(current);
-    if (current.isGameOver) clearSavedGame();
-    rerender();
-  }, []);
+      gameOverElapsed !== null && gameOverElapsed >= duration;
 
   useEffect(() => {
-    if (game.isGameOver) return;
+    saveGame(game);
+    if (isGameOver) clearSavedGame();
+  }, [game, isGameOver]);
+
+  useEffect(() => {
+    if (isGameOver) return;
 
     let lastTime = performance.now();
     let sinceLastDrop = 0;
@@ -37,39 +43,31 @@ export function useTetris() {
 
       if (sinceLastDrop >= DROP_INTERVAL_MS) {
         sinceLastDrop -= DROP_INTERVAL_MS;
-        game.moveTetrominoDown();
-        commit(game);
+        dispatch({ type: "tick" });
       }
-
-      if (game.isGameOver) return;
       frameId = requestAnimationFrame(frame);
     };
 
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [game, commit]);
+  }, [isGameOver]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement) return;
 
-      if (game.isGameOver) {
-        if (isGameOverFinished) {
-          clearSavedGame();
-          setGame(new Tetris(game.highScore));
-        }
+      if (isGameOver) {
+        if (isGameOverFinished) dispatch({ type: "restart" });
         return;
       }
 
       const action = KEY_TO_ACTION[event.key];
-      if (!action) return;
-      applyAction(game, action);
-      commit(game);
+      if (action) dispatch(action);
     };
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [game, isGameOverFinished, commit]);
+  }, [isGameOver, isGameOverFinished]);
 
   return { game, gameOverElapsed };
 }

@@ -225,4 +225,15 @@ export class Tetris {
     this.tetromino.ghostColumn = this.tetromino.column;
     this.tetromino.row = tetrominoRow;
   }
+
+  clone(): Tetris {
+    const copy: Tetris = Object.create(Tetris.prototype);
+    copy.playfield = this.playfield.map((row) => [...row]);
+    copy.tetromino = {...this.tetromino};
+    copy.nextQueue = [...this.nextQueue];
+    copy.isGameOver = this.isGameOver;
+    copy.score = this.score;
+    copy.highScore = this.highScore;
+    return copy;
+  }
 }
