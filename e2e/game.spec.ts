@@ -66,7 +66,7 @@ test("главный сценарий: игра доходит до конца �
 }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto("/");
-  await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+  await page.clock.pauseAt(new Date("2026-01-01T01:00:00Z"));
 
   await expect(page.getByRole("img", { name: "Игровое поле" })).toBeVisible();
   await expect(page.getByText(/СЧЁТ:\s*0/)).toBeVisible();

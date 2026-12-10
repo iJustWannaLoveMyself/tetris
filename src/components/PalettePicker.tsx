@@ -24,6 +24,22 @@ function Preview({ query }: { query: UseQueryResult<Palette> }) {
   if (state.kind === "loading") {
     return <p role="status">Загружаем палитру…</p>;
   }
+  if (state.kind === "offline") {
+    return (
+      <div className="palette-message" role="alert">
+        <p>Нет подключения к сети. Палитра загрузится, когда сеть появится.</p>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.currentTarget.blur();
+            void query.refetch();
+          }}
+        >
+          Повторить
+        </button>
+      </div>
+    );
+  }
   if (state.kind === "empty") {
     return <p role="status">Ничего не найдено</p>;
   }

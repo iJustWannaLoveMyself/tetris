@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SETTINGS_KEY } from "../settings/settings";
 import {
   catalogBody,
@@ -11,6 +11,9 @@ import {
 } from "../test/fetchMock";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { PalettePicker } from "./PalettePicker";
+import { onlineManager } from "@tanstack/react-query";
+
+afterEach(() => onlineManager.setOnline(true));
 
 const searchField = () => screen.getByLabelText("Поиск цвета");
 
@@ -31,6 +34,30 @@ describe("PalettePicker", () => {
 
     expect(await screen.findByText("blue-1")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
+  });
+
+  it("офлайн: вместо вечной загрузки сообщение и «Повторить», после возврата сети — палитра", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    onlineManager.setOnline(false);
+
+    renderWithProviders(<PalettePicker />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Нет подключения к сети",
+    );
+    expect(screen.queryByText("Загружаем палитру…")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Повторить" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Применить" })).toBeDisabled();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(jsonResponse(catalogBody("blue")));
+    act(() => onlineManager.setOnline(true));
+
+    expect(await screen.findByText("blue-1")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("после ошибки сервера «Повторить» загружает палитру без перезагрузки", async () => {

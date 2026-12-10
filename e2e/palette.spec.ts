@@ -167,3 +167,22 @@ test("палитры больше нет у партнёра: игра рабо�
   );
   expect(settings.skin).toEqual({ query: "dark" });
 });
+
+test("офлайн: сообщение и «Повторить», после возврата сети палитра грузится", async ({
+  page,
+  context,
+}) => {
+  await mockPartner(page);
+  await page.goto("/");
+  await expect(page.getByText("blue-1", { exact: true })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByLabel("Поиск цвета").fill("dark");
+
+  await expect(page.getByRole("alert")).toContainText("Нет подключения");
+  await expect(page.getByText("Загружаем палитру…")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(page.getByText("dark-1", { exact: true })).toBeVisible();
+});
