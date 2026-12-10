@@ -1,0 +1,8 @@
+.idea
+node_modules
+dist
+dist-stub
+playwright-report
+test-results
+.env.local
+.env.*.local
