@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
   ],
   test: {
     environment: "jsdom",
+    pool: "vmThreads",
     setupFiles: ["./src/test/setup.ts"],
     include: ["*.test.ts", "src/**/*.test.{ts,tsx}"],
   },

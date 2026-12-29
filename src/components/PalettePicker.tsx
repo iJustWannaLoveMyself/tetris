@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { Link, useLocation, useSearchParams } from "react-router";
 import {
   MAX_QUERY_LENGTH,
   MIN_QUERY_LENGTH,
@@ -12,13 +13,17 @@ import { getPaletteState } from "../hooks/paletteState";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { usePalette } from "../hooks/usePalette";
 import { useSettings } from "../settings/SettingsContext";
-import { TETROMINO_NAMES } from "../game/utilities";
-import { PieceIcon } from "./PieceIcon";
+import { PaletteColors } from "./PaletteColors";
 
 const DEFAULT_QUERY = "blue";
 const SEARCH_DEBOUNCE_MS = 300;
 
-function Preview({ query }: { query: UseQueryResult<Palette> }) {
+interface PreviewProps {
+  query: UseQueryResult<Palette>;
+  name: string;
+}
+
+function Preview({ query, name }: PreviewProps) {
   const state = getPaletteState(query);
 
   if (state.kind === "loading") {
@@ -60,24 +65,57 @@ function Preview({ query }: { query: UseQueryResult<Palette> }) {
     );
   }
   return (
-    <ul className="palette-list" aria-label="Цвета палитры">
-      {state.palette.colors.map((color, index) => {
-        const piece = TETROMINO_NAMES[index];
-        return (
-          <li key={piece}>
-            <PieceIcon name={piece} color={color.hex} />
-            <span>{color.name}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <PaletteColors palette={state.palette} />
+      <Link
+        className="palette-open"
+        to={`/palettes/${encodeURIComponent(name)}`}
+      >
+        Открыть палитру
+      </Link>
+    </>
   );
+}
+
+interface OwnNavigationState {
+  own?: boolean;
 }
 
 export function PalettePicker() {
   const { settings, dispatch } = useSettings();
-  const [text, setText] = useState(settings.skin?.query ?? DEFAULT_QUERY);
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const urlQuery = searchParams.get("q");
+  const fallbackQuery = settings.skin?.query ?? DEFAULT_QUERY;
+
+  const [text, setText] = useState(urlQuery ?? fallbackQuery);
   const debouncedText = useDebouncedValue(text, SEARCH_DEBOUNCE_MS);
+
+  useEffect(() => {
+    const state = location.state as OwnNavigationState | null;
+    if (state?.own) return;
+    setText(urlQuery ?? fallbackQuery);
+  }, [location.key, urlQuery, fallbackQuery, location.state]);
+
+  useEffect(() => {
+    if (urlQuery !== null) return;
+    setSearchParams(
+      { q: fallbackQuery },
+      { replace: true, state: { own: true } satisfies OwnNavigationState },
+    );
+  }, [urlQuery, fallbackQuery, setSearchParams]);
+
+  function handleChange(next: string) {
+    setText(next);
+    setSearchParams(
+      { q: next },
+      {
+        replace: true,
+        state: { own: true } satisfies OwnNavigationState,
+      },
+    );
+  }
 
   const typed = normalizeQuery(text);
   const searched = normalizeQuery(debouncedText);
@@ -98,7 +136,7 @@ export function PalettePicker() {
       );
     }
     if (!isSettled) return <p role="status">Загружаем палитру…</p>;
-    return <Preview query={query} />;
+    return <Preview query={query} name={typed} />;
   }
 
   return (
@@ -113,7 +151,7 @@ export function PalettePicker() {
         maxLength={MAX_QUERY_LENGTH}
         placeholder="Например, blue"
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => handleChange(event.target.value)}
       />
       <p className="palette-hint">
         Нужен запрос, по которому найдётся не меньше {PALETTE_SIZE} цветов.

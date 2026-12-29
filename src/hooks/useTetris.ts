@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer } from "react";
+import { useLocation } from "react-router";
 import { KEY_TO_ACTION } from "../game/actions";
 import { countFilledCells, getGameOverDuration } from "../game/getCellClasses";
 import { gameReducer } from "../game/reducer";
@@ -25,6 +26,7 @@ function isTextControl(target: EventTarget | null): boolean {
 export function useTetris(): UseTetrisResult {
   const [game, dispatch] = useReducer(gameReducer, undefined, loadGame);
   const isGameOver = game.isGameOver;
+  const isActive = useLocation().pathname === "/";
 
   const duration = useMemo(
     () => (isGameOver ? getGameOverDuration(countFilledCells(game)) : 0),
@@ -40,7 +42,7 @@ export function useTetris(): UseTetrisResult {
   }, [game, isGameOver]);
 
   useEffect(() => {
-    if (isGameOver) return;
+    if (isGameOver || !isActive) return;
 
     let lastTime = performance.now();
     let sinceLastDrop = 0;
@@ -59,9 +61,11 @@ export function useTetris(): UseTetrisResult {
 
     frameId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(frameId);
-  }, [isGameOver]);
+  }, [isGameOver, isActive]);
 
   useEffect(() => {
+    if (!isActive) return;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTextControl(event.target)) return;
 
@@ -76,7 +80,7 @@ export function useTetris(): UseTetrisResult {
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isGameOver, isGameOverFinished]);
+  }, [isGameOver, isGameOverFinished, isActive]);
 
   return { game, gameOverElapsed, isGameOverFinished };
 }

@@ -34,7 +34,7 @@ test("палитра: загрузка, затем данные партнёра
     return { body: catalogBody(queryOf(url)) };
   });
 
-  await page.goto("/");
+  await page.goto("/palettes");
 
   await expect(page.getByText("Загружаем палитру…")).toBeVisible();
   gate.resolve();
@@ -52,7 +52,7 @@ test("ошибка сервера и повторная попытка без п
       : { body: catalogBody(queryOf(url)) },
   );
 
-  await page.goto("/");
+  await page.goto("/palettes");
 
   await expect(page.getByRole("alert")).toContainText(
     "Не удалось загрузить палитру",
@@ -71,7 +71,7 @@ test("поиск, по которому ничего нет, показывае�
   await mockPartner(page, (url) => ({
     body: queryOf(url) === "zzzz" ? { colors: [] } : catalogBody(queryOf(url)),
   }));
-  await page.goto("/");
+  await page.goto("/palettes");
   await expect(page.getByText("blue-1", { exact: true })).toBeVisible();
 
   await page.getByLabel("Поиск цвета").fill("zzzz");
@@ -94,7 +94,7 @@ test("баг-репорт: при быстрой смене запроса ос�
     return { body: catalogBody(query) };
   });
 
-  await page.goto("/");
+  await page.goto("/palettes");
   await expect(page.getByText("blue-1", { exact: true })).toBeVisible();
 
   const search = page.getByLabel("Поиск цвета");
@@ -115,7 +115,7 @@ test("баг-репорт: при быстрой смене запроса ос�
 
 test("выбранная палитра сохраняется между запусками", async ({ page }) => {
   await mockPartner(page);
-  await page.goto("/");
+  await page.goto("/palettes");
 
   await page.getByLabel("Поиск цвета").fill("dark");
   await expect(page.getByText("dark-1", { exact: true })).toBeVisible();
@@ -173,7 +173,7 @@ test("офлайн: сообщение и «Повторить», после в�
   context,
 }) => {
   await mockPartner(page);
-  await page.goto("/");
+  await page.goto("/palettes");
   await expect(page.getByText("blue-1", { exact: true })).toBeVisible();
 
   await context.setOffline(true);

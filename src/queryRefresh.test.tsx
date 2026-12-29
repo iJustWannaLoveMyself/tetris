@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { focusManager, onlineManager } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AppProviders } from "./AppProviders";
@@ -58,9 +59,11 @@ describe("актуализация данных партнёра", () => {
       queries: { ...client.getDefaultOptions().queries, staleTime: 0 },
     });
     render(
-      <AppProviders client={client}>
-        <App />
-      </AppProviders>,
+      <MemoryRouter>
+        <AppProviders client={client}>
+          <App />
+        </AppProviders>
+      </MemoryRouter>,
     );
 
     await waitFor(() => expect(pieceVar("--piece-I")).toBe("#0000ff"));

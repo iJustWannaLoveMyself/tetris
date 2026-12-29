@@ -1,0 +1,111 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+}
+
+.main-nav {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.8vh 1.5vh;
+  border-radius: 0.6vh;
+  background-color: var(--panel);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.main-nav a {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.main-nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.main-nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.main-nav .theme-switch {
+  margin-left: auto;
+}
+
+.app > .palette-message {
+  align-self: stretch;
+  padding: 8px 12px;
+  border-radius: 0.6vh;
+  background-color: var(--panel);
+  color: var(--text);
+}
+
+.game-container {
+  max-height: 90vh;
+  max-height: 90svh;
+}
+
+.grid > div {
+  --cell-size: min(3.7vh, 6.5vw);
+}
+
+.page-panel {
+  width: min(440px, 92vw);
+  max-height: 80vh;
+  max-height: 80svh;
+  overflow: auto;
+}
+
+.page-panel h1 {
+  font-size: 1.1rem;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.page-panel p {
+  font-weight: normal;
+}
+
+.page-panel a,
+.page-panel button {
+  display: inline-block;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

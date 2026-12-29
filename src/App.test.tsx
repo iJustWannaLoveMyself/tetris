@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AppProviders } from "./AppProviders";
@@ -25,11 +26,13 @@ vi.mock("./api/palettes", async (importOriginal) => ({
   PALETTE_REFRESH_MS: 50,
 }));
 
-function renderApp() {
+function renderApp(path = "/") {
   return render(
-    <AppProviders client={createQueryClient()}>
-      <App />
-    </AppProviders>,
+    <MemoryRouter initialEntries={[path]}>
+      <AppProviders client={createQueryClient()}>
+        <App />
+      </AppProviders>
+    </MemoryRouter>,
   );
 }
 
@@ -95,6 +98,25 @@ describe("App", () => {
 
       expect(cellStates(getCells()[at(0, 4)])).toContain("O");
       expect(cellStates(getCells()[at(0, 3)])).not.toContain("O");
+    });
+
+    it("на других страницах клавиши игру не двигают, прогресс сохраняется", async () => {
+      const user = userEvent.setup();
+      vi.stubGlobal(
+        "requestAnimationFrame",
+        vi.fn(() => 0),
+      );
+      stubPartner();
+      saveGame(createGame({ piece: "O", row: 0, column: 4, score: 300 }));
+      renderApp();
+
+      await user.click(screen.getByRole("link", { name: "Палитры" }));
+      await user.keyboard("{ArrowLeft}");
+      await user.click(screen.getByRole("link", { name: "Игра" }));
+
+      expect(cellStates(getCells()[at(0, 4)])).toContain("O");
+      expect(cellStates(getCells()[at(0, 3)])).not.toContain("O");
+      expect(screen.getByText("300")).toBeInTheDocument();
     });
   });
 
@@ -216,13 +238,15 @@ describe("App", () => {
     stubPartner();
 
     render(
-      <AppProviders client={createQueryClient()}>
-        <div>
-          <section>
-            <Probe />
-          </section>
-        </div>
-      </AppProviders>,
+      <MemoryRouter>
+        <AppProviders client={createQueryClient()}>
+          <div>
+            <section>
+              <Probe />
+            </section>
+          </div>
+        </AppProviders>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText("Probe: 0 aurora")).toBeInTheDocument();
