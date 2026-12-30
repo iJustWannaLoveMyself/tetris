@@ -1,0 +1,359 @@
+:root {
+  --bg: linear-gradient(90deg, #395492, #0099c0, #3dd5a8);
+  --panel: rgba(1, 8, 89, 0.5);
+  --cell-empty: rgba(126, 150, 221, 0.21);
+  --ghost: rgba(255, 255, 255, 0.2);
+  --text: #ffffff;
+  --shade-dark: rgba(1, 8, 89, 0.2);
+  --piece-I: #6be1ec;
+  --piece-J: #5eb0f3;
+  --piece-L: #f2c35b;
+  --piece-O: #f7e562;
+  --piece-S: #7be17b;
+  --piece-Z: #de5c6b;
+  --piece-T: #b276f3;
+}
+
+:root[data-theme="night"] {
+  --bg: linear-gradient(90deg, #0b1020, #161b36, #2a1a3f);
+  --panel: rgba(0, 0, 0, 0.55);
+  --cell-empty: rgba(255, 255, 255, 0.07);
+  --ghost: rgba(255, 255, 255, 0.14);
+  --shade-dark: rgba(0, 0, 0, 0.35);
+}
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  background: var(--bg);
+  font-family: Arial, Helvetica, sans-serif;
+  user-select: none;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.player input {
+  -webkit-user-select: text;
+  user-select: text;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.player input:focus {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.player input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.game-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+  max-height: 98vh;
+  max-height: 98svh;
+}
+
+.score-board {
+  display: flex;
+  justify-content: space-between;
+  background-color: var(--panel);
+  padding: 1vh 1.5vh;
+  border-radius: 0.6vh;
+  color: var(--text);
+  font-weight: bold;
+  font-size: min(2.5vh, 1.1rem);
+  letter-spacing: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, auto);
+  grid-template-rows: repeat(20, auto);
+  padding: 0.6vh;
+  gap: 0.3vh;
+  border-radius: 0.6vh;
+  background-color: var(--panel);
+}
+
+.grid > div {
+  --cell-size: min(4.1vh, 6.5vw);
+  height: var(--cell-size);
+  width: var(--cell-size);
+  border-radius: 0.3vh;
+  background-color: var(--cell-empty);
+}
+
+.grid > div.ghost {
+  background-color: var(--ghost);
+}
+
+.grid > div.I {
+  background-color: var(--piece-I);
+}
+
+.grid > div.J {
+  background-color: var(--piece-J);
+}
+
+.grid > div.L {
+  background-color: var(--piece-L);
+}
+
+.grid > div.O {
+  background-color: var(--piece-O);
+}
+
+.grid > div.S {
+  background-color: var(--piece-S);
+}
+
+.grid > div.Z {
+  background-color: var(--piece-Z);
+}
+
+.grid > div.T {
+  background-color: var(--piece-T);
+}
+
+.grid > div.I,
+.grid > div.J,
+.grid > div.L,
+.grid > div.O,
+.grid > div.S,
+.grid > div.Z,
+.grid > div.T,
+.grid > div.ghost,
+.grid > div.sad {
+  box-shadow:
+    inset 2px 2px 2px rgba(255, 255, 255, 0.2),
+    inset -2px -2px 2px var(--shade-dark);
+}
+
+.grid > div.sad {
+  background-color: #f2c35b;
+  transition:
+    background-color 0.5s,
+    box-shadow 0.5s;
+}
+
+.grid > div.hide {
+  animation: hide 0.5s;
+}
+
+@keyframes hide {
+  0% {
+    transform: scale(0.8) rotate(30deg);
+  }
+
+  45% {
+    transform: scale(0.8) rotate(-30deg);
+  }
+
+  90% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.game-status {
+  position: absolute;
+  left: 1vh;
+  right: 1vh;
+  bottom: 2vh;
+  padding: 1vh;
+  border-radius: 0.6vh;
+  background-color: var(--panel);
+  color: var(--text);
+  font-size: min(2vh, 0.9rem);
+  font-weight: bold;
+  text-align: center;
+}
+
+.game-wrapper {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.sidebar {
+  background-color: var(--panel);
+  padding: 15px;
+  border-radius: 0.6vh;
+  color: var(--text);
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.settings-panel {
+  width: 230px;
+}
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.palette-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.palette-picker input,
+.palette-picker button,
+.palette-message button {
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.palette-picker input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.palette-hint {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.palette-picker button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  font-weight: normal;
+}
+
+.palette-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.piece-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 52px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.palette-list .mini-grid {
+  gap: 1px;
+}
+
+.palette-list .mini-cell {
+  width: 8px;
+  height: 8px;
+}
+
+.palette-picker p,
+.palette-hint,
+.palette-message p {
+  font-weight: normal;
+}
+
+.palette-message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.next-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.next-item {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mini-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.mini-cell {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background-color: transparent;
+}
+
+.mini-cell.I {
+  background-color: var(--piece-I);
+}
+.mini-cell.J {
+  background-color: var(--piece-J);
+}
+.mini-cell.L {
+  background-color: var(--piece-L);
+}
+.mini-cell.O {
+  background-color: var(--piece-O);
+}
+.mini-cell.S {
+  background-color: var(--piece-S);
+}
+.mini-cell.Z {
+  background-color: var(--piece-Z);
+}
+.mini-cell.T {
+  background-color: var(--piece-T);
+}
+
+.mini-cell.I,
+.mini-cell.J,
+.mini-cell.L,
+.mini-cell.O,
+.mini-cell.S,
+.mini-cell.Z,
+.mini-cell.T {
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.3),
+    inset -1px -1px 1px var(--shade-dark);
+}

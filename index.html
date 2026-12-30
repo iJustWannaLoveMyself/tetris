@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tetris</title>
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem("tetris-settings") || "{}");
+        if (s.theme === "night")
+          document.documentElement.dataset.theme = "night";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
