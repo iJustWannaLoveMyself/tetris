@@ -27,7 +27,8 @@ export type PartnerHandler = (url: URL) => PartnerReply | Promise<PartnerReply>;
 
 export async function mockPartner(page: Page, handler?: PartnerHandler) {
   const served: URL[] = [];
-  await page.route("**/partner-stub/v1/names/**", async (route) => {
+  const isSearch = (url: URL) => url.pathname.endsWith("/v1/names/");
+  await page.context().route(isSearch, async (route) => {
     const url = new URL(route.request().url());
     const reply = handler
       ? await handler(url)

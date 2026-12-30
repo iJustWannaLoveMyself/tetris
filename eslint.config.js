@@ -35,7 +35,7 @@ export default defineConfig([
   },
 
   {
-    files: ["*.config.{js,ts}", "stub/**/*.ts"],
+    files: ["*.config.{js,ts}", "stub/**/*.ts", "scripts/**/*.mjs"],
     languageOptions: {
       globals: globals.node,
     },

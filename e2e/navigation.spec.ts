@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test("«Назад» из палитры возвращает к поиску с прежним запросом, «Вперёд» — в палитру", async ({
   page,
 }) => {
-  await page.goto("/palettes");
+  await page.goto("./palettes");
   const search = page.getByLabel("Поиск цвета");
   await search.clear();
   await search.pressSequentially("dark");
@@ -40,7 +40,7 @@ test("«Назад» из палитры возвращает к поиску с
 test("прямая ссылка на палитру в чистой сессии и обновление страницы", async ({
   page,
 }) => {
-  await page.goto("/palettes/dark");
+  await page.goto("./palettes/dark");
 
   const heading = page.getByRole("heading", {
     level: 1,
@@ -59,7 +59,7 @@ test("прямая ссылка на палитру в чистой сессии
 test("ссылка на результаты поиска открывается с выбранным запросом", async ({
   page,
 }) => {
-  await page.goto("/palettes?q=light");
+  await page.goto("./palettes?q=light");
 
   await expect(page.getByLabel("Поиск цвета")).toHaveValue("light");
   await expect(page.getByText("light-1", { exact: true })).toBeVisible();
@@ -68,14 +68,14 @@ test("ссылка на результаты поиска открывается
 test("адрес без запроса дополняется запросом по умолчанию", async ({
   page,
 }) => {
-  await page.goto("/palettes");
+  await page.goto("./palettes");
   await expect(page).toHaveURL(/\/palettes\?q=blue$/);
   await expect(page.getByLabel("Поиск цвета")).toHaveValue("blue");
   await expect(page.getByText("blue-1", { exact: true })).toBeVisible();
 });
 
 test("неизвестный адрес: сообщение и переход в игру", async ({ page }) => {
-  await page.goto("/no-such-page");
+  await page.goto("./no-such-page");
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Такой страницы нет" }),
@@ -89,7 +89,7 @@ test("неизвестный адрес: сообщение и переход в
 test("адрес палитры в другом регистре приводится к каноническому", async ({
   page,
 }) => {
-  await page.goto("/palettes/Dark");
+  await page.goto("./palettes/Dark");
   await expect(page).toHaveURL(/\/palettes\/dark$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Палитра «dark»" }),
@@ -101,7 +101,7 @@ test("старая ссылка на палитру, которой больше
 }) => {
   await mockPartner(page, () => ({ status: 404, body: {} }));
 
-  await page.goto("/palettes/dark");
+  await page.goto("./palettes/dark");
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Такой палитры нет" }),
@@ -113,7 +113,7 @@ test("старая ссылка на палитру, которой больше
 test("Ctrl+клик по ссылке открывает палитру в новой вкладке, исходная остаётся", async ({
   page,
 }) => {
-  await page.goto("/palettes?q=dark");
+  await page.goto("./palettes?q=dark");
   const link = page.getByRole("link", { name: "Открыть палитру" });
   await expect(link).toBeVisible();
 

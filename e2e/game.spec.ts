@@ -65,7 +65,7 @@ test("главный сценарий: игра доходит до конца �
   page,
 }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
-  await page.goto("/");
+  await page.goto("./");
   await page.clock.pauseAt(new Date("2026-01-01T01:00:00Z"));
 
   await expect(page.getByRole("img", { name: "Игровое поле" })).toBeVisible();
@@ -92,7 +92,7 @@ test("главный сценарий: игра доходит до конца �
 
 test("стрелка влево сдвигает фигуру, тень следует за ней", async ({ page }) => {
   await startFromSave(page, NEW_GAME_WITH_O);
-  await page.goto("/");
+  await page.goto("./");
 
   await expect(boardCell(page, 19, 4)).toHaveAttribute(
     "data-cell",
@@ -121,7 +121,7 @@ test("стрелка влево сдвигает фигуру, тень след
 
 test("стрелка вверх поворачивает фигуру", async ({ page }) => {
   await startFromSave(page, NEW_GAME_WITH_I);
-  await page.goto("/");
+  await page.goto("./");
 
   await expect(boardCell(page, 19, 3)).toHaveAttribute(
     "data-cell",
@@ -148,7 +148,7 @@ test("стрелка вверх поворачивает фигуру", async ({
 
 test("заполненная линия исчезает, счёт и рекорд растут", async ({ page }) => {
   await startFromSave(page, ONE_LINE_TO_GO);
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByText(/СЧЁТ:\s*0/)).toBeVisible();
   await expect(boardCell(page, 19, 4)).toHaveAttribute(
     "data-cell",
@@ -178,7 +178,7 @@ test("заполненная линия исчезает, счёт и рекор
 
 test("прогресс сохраняется после перезагрузки страницы", async ({ page }) => {
   await startFromSave(page, ONE_LINE_TO_GO);
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByText(/СЧЁТ:\s*0/)).toBeVisible();
   await expect(boardCell(page, 19, 4)).toHaveAttribute(
     "data-cell",
@@ -209,7 +209,7 @@ test("прогресс сохраняется после перезагрузк�
 });
 
 test("имя игрока сохраняется между запусками", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   await page.getByLabel("ИГРОК").fill("Аня");
   await expect
@@ -221,7 +221,7 @@ test("имя игрока сохраняется между запусками",
 });
 
 test("тема сохраняется между запусками", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   await page.getByRole("checkbox", { name: "Ночная тема" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
