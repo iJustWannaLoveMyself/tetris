@@ -211,7 +211,7 @@ test("прогресс сохраняется после перезагрузк�
 test("имя игрока сохраняется между запусками", async ({ page }) => {
   await page.goto("./");
 
-  await page.getByLabel("ИГРОК").fill("Аня");
+  await page.getByLabel("ИГРОК").fill("Боря");
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("tetris-settings")))
     .toContain("Аня");
